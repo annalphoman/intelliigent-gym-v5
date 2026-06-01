@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Mood Workout - Intelligent Gym{% endblock %}
+{% block content %}
+<div class="container">
+    <h1 class="page-title">MOOD-BASED WORKOUT</h1>
+    <p style="color:#8892a4;margin-bottom:2rem">How are you feeling today? We'll suggest the perfect workout for your mood.</p>
+
+    <div class="grid-3" style="margin-bottom:2rem">
+        {% for m, data in moods.items() %}
+        <a href="/mood?mood={{m}}" style="text-decoration:none">
+            <div class="card" style="text-align:center;cursor:pointer;transition:all .2s;{{'border-color:#FF6B35;background:rgba(255,107,53,.1)' if selected_mood==m else ''}}"
+                 onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+                <div style="font-size:3rem;margin-bottom:.5rem">{{data.icon}}</div>
+                <h3 style="color:#FF6B35">{{data.title}}</h3>
+                <p style="color:#8892a4;font-size:.85rem;margin-top:.3rem">{{data.description}}</p>
+                <div style="margin-top:.8rem"><span class="badge badge-primary">🔥 ~{{data.calories}} cal</span></div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+
+    {% if workout_suggestion %}
+    <div class="card" style="border-color:#FF6B35;background:rgba(255,107,53,.05)">
+        <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem">
+            <span style="font-size:3rem">{{workout_suggestion.icon}}</span>
+            <div>
+                <h2 style="color:#FF6B35">{{workout_suggestion.title}}</h2>
+                <p style="color:#8892a4">{{workout_suggestion.description}}</p>
+            </div>
+        </div>
+        <h3 style="margin-bottom:1rem">Exercises:</h3>
+        <div class="grid-2">
+            {% for ex in workout_suggestion.exercises %}
+            <div style="background:#1a1a2e;border-radius:8px;padding:.8rem;display:flex;align-items:center;gap:.5rem">
+                <span style="color:#FF6B35;font-weight:800">→</span>
+                <span style="font-size:.9rem">{{ex}}</span>
+            </div>
+            {% endfor %}
+        </div>
+        <div style="margin-top:1rem;padding:1rem;background:rgba(46,204,113,.1);border-radius:8px;border:1px solid rgba(46,204,113,.3)">
+            <span style="color:#2ecc71;font-weight:700">💡 Tip:</span> Focus on the movement, not perfection. Every workout counts!
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

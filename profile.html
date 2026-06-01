@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Profile - Intelligent Gym{% endblock %}
+{% block content %}
+<div class="container">
+    <h1 class="page-title">MY PROFILE</h1>
+    <div class="grid-2">
+        <div>
+            <div class="card" style="text-align:center;margin-bottom:1rem">
+                <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#FF6B35,#e94560);display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 1rem">👤</div>
+                <h2>{{user.name}}</h2>
+                <p style="color:#8892a4">@{{user.username}}</p>
+                <div style="margin-top:.8rem;display:flex;justify-content:center;gap:.5rem;flex-wrap:wrap">
+                    <span class="badge badge-primary">{{user.fitness_level|upper}}</span>
+                    <span class="badge badge-success">Level {{user.level}}</span>
+                    <span class="badge badge-warning">{{user.points}} pts</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom:1rem">📊 Stats</h3>
+                <table>
+                    <tr><td style="color:#8892a4">Age</td><td style="font-weight:700">{{user.age}} years</td></tr>
+                    <tr><td style="color:#8892a4">Gender</td><td style="font-weight:700">{{user.gender|title}}</td></tr>
+                    <tr><td style="color:#8892a4">Height</td><td style="font-weight:700">{{user.height}} cm</td></tr>
+                    <tr><td style="color:#8892a4">Weight</td><td style="font-weight:700">{{user.weight}} kg</td></tr>
+                    <tr><td style="color:#8892a4">BMI</td><td style="font-weight:700">{{user.bmi}} <span class="badge badge-{{'success' if user.bmi_category=='Normal' else 'warning'}}">{{user.bmi_category}}</span></td></tr>
+                    <tr><td style="color:#8892a4">Health Condition</td><td style="font-weight:700">{{user.health_condition|title}}</td></tr>
+                    <tr><td style="color:#8892a4">Joined</td><td style="font-weight:700">{{user.joined}}</td></tr>
+                    <tr><td style="color:#8892a4">Workouts Done</td><td style="font-weight:700">{{user.workouts_done}}</td></tr>
+                </table>
+            </div>
+        </div>
+        <div>
+            <div class="card">
+                <h3 style="margin-bottom:1rem">✏️ Update Stats</h3>
+                <form method="POST">
+                    <div class="form-group"><label>Weight (kg)</label><input name="weight" type="number" value="{{user.weight}}" step="0.1"></div>
+                    <div class="form-group"><label>Height (cm)</label><input name="height" type="number" value="{{user.height}}"></div>
+                    <div class="form-group"><label>Fitness Goal</label>
+                        <select name="goal">
+                            <option value="weight_loss" {{'selected' if user.goal=='weight_loss'}}>Weight Loss</option>
+                            <option value="muscle_gain" {{'selected' if user.goal=='muscle_gain'}}>Muscle Gain</option>
+                            <option value="maintenance" {{'selected' if user.goal=='maintenance'}}>Maintenance</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width:100%">💾 UPDATE PROFILE</button>
+                </form>
+            </div>
+
+            <div class="card" style="margin-top:1rem">
+                <h3 style="margin-bottom:1rem">🏆 Achievements</h3>
+                <div class="grid-2">
+                    <div style="background:#1a1a2e;border-radius:8px;padding:.8rem;text-align:center;{{'opacity:.4' if user.workouts_done<1}}">
+                        <div style="font-size:1.5rem">🥇</div>
+                        <div style="font-size:.75rem;font-weight:700;margin-top:.3rem">First Workout</div>
+                    </div>
+                    <div style="background:#1a1a2e;border-radius:8px;padding:.8rem;text-align:center;{{'opacity:.4' if user.workouts_done<10}}">
+                        <div style="font-size:1.5rem">🔥</div>
+                        <div style="font-size:.75rem;font-weight:700;margin-top:.3rem">10 Workouts</div>
+                    </div>
+                    <div style="background:#1a1a2e;border-radius:8px;padding:.8rem;text-align:center;{{'opacity:.4' if user.points<100}}">
+                        <div style="font-size:1.5rem">⭐</div>
+                        <div style="font-size:.75rem;font-weight:700;margin-top:.3rem">100 Points</div>
+                    </div>
+                    <div style="background:#1a1a2e;border-radius:8px;padding:.8rem;text-align:center;{{'opacity:.4' if user.level<5}}">
+                        <div style="font-size:1.5rem">🏆</div>
+                        <div style="font-size:.75rem;font-weight:700;margin-top:.3rem">Level 5</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Intelligent Gym - Home{% endblock %}
+{% block content %}
+<style>
+.hero{min-height:calc(100vh - 65px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem;background:radial-gradient(ellipse at top,#1a1a2e 0%,#0f0f1a 60%),url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23FF6B35' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+.hero-title{font-family:'Bebas Neue',sans-serif;font-size:5rem;line-height:1;margin-bottom:1rem;background:linear-gradient(135deg,#FF6B35,#e94560);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-sub{font-size:1.2rem;color:#8892a4;max-width:600px;margin:0 auto 2rem}
+.hero-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;max-width:1000px;margin:4rem auto 0;padding:0 2rem}
+.feature-card{background:#16213e;border-radius:12px;padding:1.5rem;border:1px solid rgba(255,107,53,.15);text-align:center;transition:transform .2s}
+.feature-card:hover{transform:translateY(-5px);border-color:var(--primary)}
+.feature-icon{font-size:2.5rem;margin-bottom:.8rem}
+.feature-card h3{color:#FF6B35;margin-bottom:.5rem}
+.feature-card p{color:#8892a4;font-size:.9rem}
+@media(max-width:768px){.features{grid-template-columns:1fr}.hero-title{font-size:3rem}}
+</style>
+<div class="hero">
+    <div class="hero-title">INTELLIGENT<br>GYM</div>
+    <p class="hero-sub">Your personalized fitness companion — smart workouts, nutrition plans, and women's health support powered by AI</p>
+    <div class="hero-btns">
+        <a href="/register" class="btn btn-primary" style="font-size:1.1rem;padding:.8rem 2rem">🚀 Get Started Free</a>
+        <a href="/login" class="btn btn-outline" style="font-size:1.1rem;padding:.8rem 2rem">🔑 Login</a>
+    </div>
+    <div class="features">
+        <div class="feature-card"><div class="feature-icon">🎯</div><h3>Smart Plans</h3><p>BMI-based personalized workout and diet plans tailored to your goals</p></div>
+        <div class="feature-card"><div class="feature-icon">🌸</div><h3>Women's Health</h3><p>Period-friendly workouts, recovery tips, and self-care guidance</p></div>
+        <div class="feature-card"><div class="feature-icon">🏆</div><h3>Gamified Progress</h3><p>Earn points, level up, and stay motivated with achievement rewards</p></div>
+        <div class="feature-card"><div class="feature-icon">🧠</div><h3>Mood-Based Workouts</h3><p>Exercise suggestions based on how you feel today</p></div>
+        <div class="feature-card"><div class="feature-icon">🔥</div><h3>Calorie Tracker</h3><p>Calculate calories burned for any exercise in real-time</p></div>
+        <div class="feature-card"><div class="feature-icon">📊</div><h3>Admin Dashboard</h3><p>Complete gym management with member analytics and reports</p></div>
+    </div>
+</div>
+{% endblock %}

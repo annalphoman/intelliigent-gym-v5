@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Intelligent Gym{% endblock %}
+{% block content %}
+<div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem">
+        <div>
+            <h1 class="page-title" style="margin-bottom:0">WELCOME, {{user.name.split()[0].upper()}}! 👋</h1>
+            <p style="color:#8892a4">{{user.fitness_level|upper}} • {{user.goal|replace('_',' ')|upper}} • BMI: {{user.bmi}} ({{user.bmi_category}})</p>
+        </div>
+        <div style="text-align:right">
+            <div style="font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:#FF6B35">LEVEL {{user.level}}</div>
+            <div style="color:#8892a4;font-size:.85rem">{{user.points}} PTS</div>
+        </div>
+    </div>
+
+    <div class="card" style="margin-bottom:1.5rem;padding:1rem">
+        <div style="display:flex;justify-content:space-between;margin-bottom:.5rem">
+            <span style="font-weight:700">XP Progress to Level {{user.level + 1}}</span>
+            <span style="color:#FF6B35">{{user.points % 100}}/100 XP</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:{{user.points % 100}}%"></div></div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="grid-4" style="margin-bottom:1.5rem">
+        <div class="stat-card">
+            <div class="stat-number">{{user.bmi}}</div>
+            <div class="stat-label">BMI</div>
+            <div style="margin-top:.3rem"><span class="badge badge-{{'success' if user.bmi_category=='Normal' else 'warning'}}">{{user.bmi_category}}</span></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{user.level}}</div>
+            <div class="stat-label">Level</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{user.points}}</div>
+            <div class="stat-label">Points</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{user.workouts_done}}</div>
+            <div class="stat-label">Workouts</div>
+        </div>
+    </div>
+
+    <!-- Period Banner (female users) -->
+    {% if period_info %}
+    <div class="card" style="border-color:{{period_info.phase_color}};background:rgba(0,0,0,.2);margin-bottom:1.5rem">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+            <div style="display:flex;align-items:center;gap:1rem">
+                <div style="font-size:2.5rem">{{period_info.phase_icon}}</div>
+                <div>
+                    <div style="font-weight:800;color:{{period_info.phase_color}}">{{period_info.phase}} Phase — Day {{period_info.day_in_cycle}}</div>
+                    <div style="font-size:.85rem;color:#8892a4">{{period_info.phase_desc}}</div>
+                    <div style="font-size:.83rem;color:#f39c12;margin-top:.2rem">💪 {{period_info.workout_tip}}</div>
+                </div>
+            </div>
+            <div style="text-align:right">
+                <div style="font-size:.8rem;color:#8892a4">Next period in</div>
+                <div style="font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:{{period_info.phase_color}}">{{period_info.days_to_next}} days</div>
+                <a href="/women_health" style="font-size:.78rem;color:#e91e8c">🌸 Full Tracker →</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Quick Links -->
+    <div class="grid-3" style="margin-bottom:1.5rem">
+        <a href="/workout" class="card" style="text-decoration:none;transition:transform .2s;display:block" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+            <div style="font-size:2rem;margin-bottom:.4rem">💪</div>
+            <h3 style="color:#FF6B35">Today's Workout</h3>
+            <p style="color:#8892a4;font-size:.83rem;margin-top:.3rem">{{user.fitness_level|upper}} • Tap to see exercises with animations</p>
+        </a>
+        <a href="/diet" class="card" style="text-decoration:none;transition:transform .2s;display:block" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+            <div style="font-size:2rem;margin-bottom:.4rem">🥗</div>
+            <h3 style="color:#2ecc71">Diet Plan</h3>
+            <p style="color:#8892a4;font-size:.83rem;margin-top:.3rem">{{user.goal|replace('_',' ')|title}} nutrition guide</p>
+        </a>
+        <a href="/mood" class="card" style="text-decoration:none;transition:transform .2s;display:block" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+            <div style="font-size:2rem;margin-bottom:.4rem">🎭</div>
+            <h3 style="color:#9b59b6">Mood Workout</h3>
+            <p style="color:#8892a4;font-size:.83rem;margin-top:.3rem">How are you feeling today?</p>
+        </a>
+        <a href="/calories" class="card" style="text-decoration:none;transition:transform .2s;display:block" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+            <div style="font-size:2rem;margin-bottom:.4rem">🔥</div>
+            <h3 style="color:#e74c3c">Calorie Burn</h3>
+            <p style="color:#8892a4;font-size:.83rem;margin-top:.3rem">Calculate calories for any exercise</p>
+        </a>
+        {% if user.gender == 'female' %}
+        <a href="/women_health" class="card" style="text-decoration:none;transition:transform .2s;display:block;border-color:rgba(233,30,140,.3)" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+            <div style="font-size:2rem;margin-bottom:.4rem">🌸</div>
+            <h3 style="color:#e91e8c">Women's Health</h3>
+            <p style="color:#8892a4;font-size:.83rem;margin-top:.3rem">Period tracker, cycle phases & care</p>
+        </a>
+        {% endif %}
+        <a href="/profile" class="card" style="text-decoration:none;transition:transform .2s;display:block" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform=''">
+            <div style="font-size:2rem;margin-bottom:.4rem">👤</div>
+            <h3 style="color:#3498db">My Profile</h3>
+            <p style="color:#8892a4;font-size:.83rem;margin-top:.3rem">Update stats & track achievements</p>
+        </a>
+    </div>
+
+    {% if logs %}
+    <div class="card">
+        <h3 style="margin-bottom:1rem">📋 Recent Activity</h3>
+        <table>
+            <thead><tr><th>Date</th><th>Exercise</th><th>Calories</th></tr></thead>
+            <tbody>
+            {% for log in logs %}
+            <tr>
+                <td style="color:#8892a4;font-size:.85rem">{{log.date}}</td>
+                <td><strong>{{log.get('name', log.get('exercise','Workout'))}}</strong></td>
+                <td><span class="badge badge-primary">🔥 {{log.get('calories',0)}} cal</span></td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        <p style="color:#8892a4;font-size:.83rem;margin-top:.8rem">Total logged: <strong style="color:#FF6B35">{{total_calories}} cal burned</strong></p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

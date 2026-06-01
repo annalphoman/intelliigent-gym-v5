@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Calorie Calculator - Intelligent Gym{% endblock %}
+{% block content %}
+<div class="container">
+    <h1 class="page-title">🔥 CALORIE BURN CALCULATOR</h1>
+    <div class="grid-2">
+        <div class="card">
+            <h3 style="margin-bottom:1.5rem">Calculate Calories Burned</h3>
+            <div class="form-group">
+                <label>Exercise Type</label>
+                <select id="exercise">
+                    {% for ex in exercises %}<option value="{{ex}}">{{ex}}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Duration (minutes)</label>
+                <input type="number" id="minutes" value="30" min="1" max="300">
+            </div>
+            <div class="form-group">
+                <label>Your Weight (kg) — {{user.weight}} kg default</label>
+                <input type="number" id="weight" value="{{user.weight}}" min="30" max="300">
+            </div>
+            <button class="btn btn-primary" style="width:100%" onclick="calculate()">🔥 CALCULATE</button>
+        </div>
+        <div class="card" id="result" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center">
+            <div style="font-size:4rem;margin-bottom:.5rem">🔥</div>
+            <p style="color:#8892a4">Enter your details and click Calculate</p>
+        </div>
+    </div>
+
+    <div class="card" style="margin-top:1rem">
+        <h3 style="margin-bottom:1rem">📊 Calories Burned per Hour (70kg person)</h3>
+        <div class="grid-3">
+            {% for ex in exercises %}
+            <div style="display:flex;justify-content:space-between;padding:.5rem .8rem;background:#1a1a2e;border-radius:6px;font-size:.85rem">
+                <span>{{ex}}</span>
+                <span style="color:#FF6B35;font-weight:700">~{{ {'Running':600,'Walking':250,'Cycling':450,'Swimming':500,'Jump Rope':700,'Yoga':200,'Weight Training':350,'HIIT':600,'Dancing':380,'Boxing':550,'Basketball':480,'Football':520}[ex] }} cal/hr</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+function calculate() {
+    const exercise = document.getElementById('exercise').value;
+    const minutes = document.getElementById('minutes').value;
+    const weight = document.getElementById('weight').value;
+    fetch('/calculate_calories', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({exercise, minutes, weight})
+    }).then(r => r.json()).then(d => {
+        document.getElementById('result').innerHTML = `
+            <div style="font-size:5rem;font-family:'Bebas Neue',sans-serif;color:#FF6B35">${d.calories}</div>
+            <div style="font-size:1.2rem;font-weight:700;color:#8892a4">CALORIES BURNED</div>
+            <div style="margin-top:1rem;color:#e0e0e0;font-size:.9rem">${exercise} for ${minutes} min</div>
+            <div style="margin-top:.5rem"><span class="badge badge-primary">at ${weight}kg body weight</span></div>
+        `;
+    });
+}
+{% endblock %}

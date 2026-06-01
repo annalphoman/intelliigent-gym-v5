@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+{% block title %}Women's Health - Intelligent Gym{% endblock %}
+{% block extra_style %}
+@keyframes cycle-spin { to { stroke-dashoffset: -283; } }
+@keyframes fade-up { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+.phase-card { animation: fade-up .5s ease both; }
+.phase-card:nth-child(2){animation-delay:.1s}
+.phase-card:nth-child(3){animation-delay:.2s}
+.phase-card:nth-child(4){animation-delay:.3s}
+{% endblock %}
+{% block content %}
+<div class="container">
+    <h1 class="page-title" style="color:#e91e8c">🌸 WOMEN'S HEALTH</h1>
+
+    <!-- Period Tracker Card -->
+    <div class="card" style="border-color:rgba(233,30,140,.4);background:linear-gradient(135deg,#16213e,#1a0a14);margin-bottom:2rem">
+        <div class="grid-2" style="align-items:center;gap:2rem">
+            <div>
+                <h2 style="color:#e91e8c;margin-bottom:1rem">📅 Period Tracker</h2>
+                <div class="form-group">
+                    <label style="color:#e91e8c">Last Period Start Date</label>
+                    <input type="date" id="last-period" value="{{ user.last_period or '' }}" style="border-color:rgba(233,30,140,.4)">
+                </div>
+                <div class="form-group">
+                    <label style="color:#e91e8c">Cycle Length (days)</label>
+                    <input type="number" id="cycle-length" value="{{ user.cycle_length or 28 }}" min="21" max="35" style="border-color:rgba(233,30,140,.4)">
+                </div>
+                <button class="btn" style="background:#e91e8c;color:#fff;width:100%" onclick="updatePeriod()">📊 Calculate My Cycle</button>
+            </div>
+
+            <!-- Cycle Wheel -->
+            <div style="text-align:center">
+                <div id="cycle-display">
+                    {% if period_info %}
+                    <div style="position:relative;display:inline-block">
+                        <svg width="180" height="180" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="45" fill="none" stroke="#1a1a2e" stroke-width="8"/>
+                            <circle cx="50" cy="50" r="45" fill="none" stroke="{{period_info.phase_color}}" stroke-width="8"
+                                stroke-dasharray="283" stroke-dashoffset="{{ 283 - (283 * period_info.progress_pct / 100)|int }}"
+                                transform="rotate(-90 50 50)" style="transition:stroke-dashoffset 1s ease"/>
+                            <text x="50" y="44" text-anchor="middle" fill="{{period_info.phase_color}}" font-size="11" font-weight="bold">{{period_info.phase_icon}}</text>
+                            <text x="50" y="56" text-anchor="middle" fill="#e0e0e0" font-size="8">Day {{period_info.day_in_cycle}}</text>
+                            <text x="50" y="66" text-anchor="middle" fill="#8892a4" font-size="6">of {{period_info.cycle_length}}</text>
+                        </svg>
+                    </div>
+                    {% else %}
+                    <div style="padding:2rem;color:#8892a4;font-size:.9rem">Enter your last period date<br>to see your cycle info</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Phase Info -->
+        <div id="phase-info">
+        {% if period_info %}
+        <div style="margin-top:1.5rem;padding:1.2rem;background:rgba(233,30,140,.08);border-radius:10px;border:1px solid rgba(233,30,140,.2)">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+                <div>
+                    <div style="font-size:1.5rem;font-weight:800;color:{{period_info.phase_color}}">{{period_info.phase_icon}} {{period_info.phase}} Phase</div>
+                    <div style="color:#8892a4;font-size:.9rem;margin-top:.3rem">{{period_info.phase_desc}}</div>
+                </div>
+                <div style="text-align:right">
+                    <div style="color:#e91e8c;font-weight:700">Next Period</div>
+                    <div style="font-family:'Bebas Neue',sans-serif;font-size:1.5rem;color:#e0e0e0">{{period_info.next_period}}</div>
+                    <div style="font-size:.8rem;color:#8892a4">in {{period_info.days_to_next}} days</div>
+                </div>
+            </div>
+            <div style="margin-top:1rem;padding:.8rem;background:rgba(255,255,255,.04);border-radius:8px;font-size:.9rem">
+                <span style="color:#f39c12;font-weight:700">💪 Workout Tip: </span>{{period_info.workout_tip}}
+            </div>
+        </div>
+        {% endif %}
+        </div>
+    </div>
+
+    <!-- Phase Guide -->
+    <h2 style="margin-bottom:1rem;font-weight:800">📆 Your Complete Cycle Guide</h2>
+    <div class="grid-2" style="margin-bottom:1.5rem">
+        <div class="card phase-card" style="border-color:rgba(233,30,140,.3)">
+            <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.8rem">
+                <span style="font-size:1.5rem">🔴</span>
+                <div><h3 style="color:#e91e8c">Menstrual Phase</h3><div style="font-size:.78rem;color:#8892a4">Days 1–5</div></div>
+            </div>
+            <p style="color:#8892a4;font-size:.85rem;margin-bottom:.8rem">Your period — rest and gentle movement</p>
+            <div style="font-size:.88rem;line-height:1.9">
+                <div>✅ Light walking (20–30 min)</div>
+                <div>✅ Restorative yoga</div>
+                <div>✅ Gentle stretching</div>
+                <div>✅ Deep breathing & meditation</div>
+                <div style="color:#e74c3c">❌ Avoid intense HIIT or heavy lifting</div>
+            </div>
+        </div>
+        <div class="card phase-card" style="border-color:rgba(52,152,219,.3)">
+            <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.8rem">
+                <span style="font-size:1.5rem">💙</span>
+                <div><h3 style="color:#3498db">Follicular Phase</h3><div style="font-size:.78rem;color:#8892a4">Days 6–13</div></div>
+            </div>
+            <p style="color:#8892a4;font-size:.85rem;margin-bottom:.8rem">Energy rising — great time to try new workouts!</p>
+            <div style="font-size:.88rem;line-height:1.9">
+                <div>✅ Strength training</div>
+                <div>✅ Cardio sessions</div>
+                <div>✅ Cycling or swimming</div>
+                <div>✅ Try new fitness classes</div>
+                <div>✅ Longer workout durations are fine</div>
+            </div>
+        </div>
+        <div class="card phase-card" style="border-color:rgba(46,204,113,.3)">
+            <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.8rem">
+                <span style="font-size:1.5rem">🟢</span>
+                <div><h3 style="color:#2ecc71">Ovulation Phase</h3><div style="font-size:.78rem;color:#8892a4">Days 14–16</div></div>
+            </div>
+            <p style="color:#8892a4;font-size:.85rem;margin-bottom:.8rem">Peak energy — push your limits!</p>
+            <div style="font-size:.88rem;line-height:1.9">
+                <div>✅ HIIT workouts</div>
+                <div>✅ Heavy weight training</div>
+                <div>✅ Sprint intervals</div>
+                <div>✅ Sports & competitive activities</div>
+                <div>✅ High-intensity dance or Zumba</div>
+            </div>
+        </div>
+        <div class="card phase-card" style="border-color:rgba(243,156,18,.3)">
+            <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.8rem">
+                <span style="font-size:1.5rem">🟡</span>
+                <div><h3 style="color:#f39c12">Luteal Phase</h3><div style="font-size:.78rem;color:#8892a4">Days 17–28</div></div>
+            </div>
+            <p style="color:#8892a4;font-size:.85rem;margin-bottom:.8rem">Winding down — listen to your body</p>
+            <div style="font-size:.88rem;line-height:1.9">
+                <div>✅ Moderate cardio</div>
+                <div>✅ Pilates & yoga</div>
+                <div>✅ Light to moderate weights</div>
+                <div>✅ Journaling & meditation</div>
+                <div>⚠️ Reduce intensity if fatigued</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cramp Relief -->
+    <div class="card" style="border-color:rgba(233,30,140,.2);margin-bottom:1.5rem">
+        <h3 style="color:#e91e8c;margin-bottom:1rem">💊 Cramp Relief Exercises</h3>
+        <div class="grid-3">
+            {% for pose in [("Child's Pose","🧘","Hold 2–3 min, breathe into lower back"),("Cat-Cow","🐱","10 slow reps, synced with breath"),("Supine Twist","🔄","30 sec each side, gentle rotation"),("Butterfly Pose","🦋","Hold 1–2 min, gentle pressure on inner thighs"),("Legs Up The Wall","🌙","5 min, restores circulation"),("Deep Breathing","💨","4-7-8 method: inhale 4, hold 7, exhale 8")] %}
+            <div style="background:#1a1a2e;border-radius:10px;padding:1rem">
+                <div style="font-size:2rem;margin-bottom:.4rem">{{pose[1]}}</div>
+                <div style="font-weight:800;font-size:.9rem;margin-bottom:.3rem">{{pose[0]}}</div>
+                <div style="color:#8892a4;font-size:.8rem">{{pose[2]}}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Nutrition -->
+    <div class="card">
+        <h3 style="color:#e91e8c;margin-bottom:1rem">🥗 Nutrition During Your Cycle</h3>
+        <div class="grid-2">
+            <div>
+                <h4 style="color:#2ecc71;margin-bottom:.6rem">✅ Include These</h4>
+                <div style="font-size:.9rem;line-height:2.1">
+                    🥬 Iron-rich: spinach, lentils, red meat<br>
+                    🍫 Magnesium: dark chocolate, nuts, seeds<br>
+                    🐟 Omega-3: salmon, flaxseeds, walnuts<br>
+                    🥛 Calcium: yogurt, milk, leafy greens<br>
+                    🍌 Vitamin B6: bananas, potatoes, chickpeas
+                </div>
+            </div>
+            <div>
+                <h4 style="color:#e74c3c;margin-bottom:.6rem">❌ Avoid These</h4>
+                <div style="font-size:.9rem;line-height:2.1">
+                    ☕ Excess caffeine (worsens cramps)<br>
+                    🍟 Salty/processed foods (causes bloating)<br>
+                    🍭 Sugary snacks (energy crashes)<br>
+                    🍺 Alcohol (disrupts hormones)<br>
+                    🌶 Very spicy foods (can worsen cramps)
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+function updatePeriod() {
+    const last = document.getElementById('last-period').value;
+    const cycle = document.getElementById('cycle-length').value;
+    if (!last) { alert('Please enter your last period date'); return; }
+    fetch('/update_period', {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({last_period: last, cycle_length: cycle})
+    }).then(r => r.json()).then(d => {
+        if (d.phase) {
+            document.getElementById('cycle-display').innerHTML = `
+                <svg width="180" height="180" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="45" fill="none" stroke="#1a1a2e" stroke-width="8"/>
+                    <circle cx="50" cy="50" r="45" fill="none" stroke="${d.phase_color}" stroke-width="8"
+                        stroke-dasharray="283" stroke-dashoffset="${283 - Math.round(283 * d.progress_pct / 100)}"
+                        transform="rotate(-90 50 50)" style="transition:stroke-dashoffset 1s ease"/>
+                    <text x="50" y="44" text-anchor="middle" fill="${d.phase_color}" font-size="11" font-weight="bold">${d.phase_icon}</text>
+                    <text x="50" y="56" text-anchor="middle" fill="#e0e0e0" font-size="8">Day ${d.day_in_cycle}</text>
+                    <text x="50" y="66" text-anchor="middle" fill="#8892a4" font-size="6">of ${d.cycle_length}</text>
+                </svg>`;
+            document.getElementById('phase-info').innerHTML = `
+                <div style="margin-top:1.5rem;padding:1.2rem;background:rgba(233,30,140,.08);border-radius:10px;border:1px solid rgba(233,30,140,.2)">
+                    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+                        <div>
+                            <div style="font-size:1.5rem;font-weight:800;color:${d.phase_color}">${d.phase_icon} ${d.phase} Phase</div>
+                            <div style="color:#8892a4;font-size:.9rem;margin-top:.3rem">${d.phase_desc}</div>
+                        </div>
+                        <div style="text-align:right">
+                            <div style="color:#e91e8c;font-weight:700">Next Period</div>
+                            <div style="font-family:'Bebas Neue',sans-serif;font-size:1.5rem;color:#e0e0e0">${d.next_period}</div>
+                            <div style="font-size:.8rem;color:#8892a4">in ${d.days_to_next} days</div>
+                        </div>
+                    </div>
+                    <div style="margin-top:1rem;padding:.8rem;background:rgba(255,255,255,.04);border-radius:8px;font-size:.9rem">
+                        <span style="color:#f39c12;font-weight:700">💪 Workout Tip: </span>${d.workout_tip}
+                    </div>
+                </div>`;
+        }
+    });
+}
+</script>
+{% endblock %}

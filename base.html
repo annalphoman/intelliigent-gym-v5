@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Intelligent Gym{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{--primary:#FF6B35;--secondary:#1a1a2e;--accent:#e94560;--dark:#0f0f1a;--card:#16213e;--text:#e0e0e0;--muted:#8892a4;--success:#2ecc71;--warning:#f39c12}
+        body{font-family:'Nunito',sans-serif;background:var(--dark);color:var(--text);min-height:100vh}
+        .navbar{background:rgba(22,33,62,.95);backdrop-filter:blur(10px);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:65px;position:sticky;top:0;z-index:100;border-bottom:2px solid var(--primary)}
+        .nav-brand{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:var(--primary);text-decoration:none;letter-spacing:2px}
+        .nav-links{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
+        .nav-links a{color:var(--text);text-decoration:none;padding:.35rem .8rem;border-radius:6px;font-weight:700;font-size:.82rem;transition:all .2s}
+        .nav-links a:hover{background:var(--primary);color:#fff}
+        .nav-links .logout{background:var(--accent);color:#fff}
+        .nav-links .logout:hover{background:#c0392b}
+        .flash-messages{padding:.5rem 2rem}
+        .flash{padding:.7rem 1rem;border-radius:6px;margin:.3rem 0;font-weight:700}
+        .flash.success{background:rgba(46,204,113,.15);border:1px solid var(--success);color:var(--success)}
+        .flash.error{background:rgba(231,76,60,.15);border:1px solid var(--accent);color:var(--accent)}
+        .container{max-width:1200px;margin:0 auto;padding:2rem}
+        .card{background:var(--card);border-radius:12px;padding:1.5rem;border:1px solid rgba(255,107,53,.15);margin-bottom:1.5rem}
+        .btn{display:inline-block;padding:.6rem 1.4rem;border-radius:8px;font-weight:700;font-size:.9rem;cursor:pointer;border:none;text-decoration:none;transition:all .2s;font-family:'Nunito',sans-serif}
+        .btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:#e55a2b;transform:translateY(-1px)}
+        .btn-accent{background:var(--accent);color:#fff}.btn-accent:hover{background:#c0392b}
+        .btn-outline{background:transparent;border:2px solid var(--primary);color:var(--primary)}.btn-outline:hover{background:var(--primary);color:#fff}
+        .btn-success{background:var(--success);color:#fff}
+        .btn-sm{padding:.3rem .7rem;font-size:.78rem}
+        .btn-danger{background:#e74c3c;color:#fff}
+        h1{font-family:'Bebas Neue',sans-serif;letter-spacing:2px}
+        h2,h3{font-weight:800}
+        .page-title{font-family:'Bebas Neue',sans-serif;font-size:2.5rem;color:var(--primary);margin-bottom:1.5rem;letter-spacing:3px}
+        .badge{display:inline-block;padding:.2rem .6rem;border-radius:20px;font-size:.75rem;font-weight:700}
+        .badge-primary{background:rgba(255,107,53,.2);color:var(--primary)}
+        .badge-success{background:rgba(46,204,113,.2);color:var(--success)}
+        .badge-warning{background:rgba(243,156,18,.2);color:var(--warning)}
+        input,select,textarea{background:var(--secondary);border:1px solid rgba(255,107,53,.3);color:var(--text);padding:.7rem 1rem;border-radius:8px;font-family:'Nunito',sans-serif;font-size:.9rem;width:100%;transition:border-color .2s}
+        input:focus,select:focus,textarea:focus{outline:none;border-color:var(--primary)}
+        label{font-weight:700;font-size:.85rem;color:var(--muted);margin-bottom:.3rem;display:block}
+        .form-group{margin-bottom:1rem}
+        .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+        .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem}
+        .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+        @media(max-width:768px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}}
+        .stat-card{background:var(--card);border-radius:12px;padding:1.2rem;border:1px solid rgba(255,107,53,.2);text-align:center}
+        .stat-number{font-family:'Bebas Neue',sans-serif;font-size:2.5rem;color:var(--primary)}
+        .stat-label{font-size:.8rem;color:var(--muted);font-weight:700;text-transform:uppercase}
+        .progress-bar{background:rgba(255,255,255,.1);border-radius:20px;height:8px;overflow:hidden}
+        .progress-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--primary),var(--accent));transition:width .5s}
+        table{width:100%;border-collapse:collapse}
+        th{text-align:left;padding:.8rem;font-size:.8rem;text-transform:uppercase;color:var(--muted);border-bottom:1px solid rgba(255,107,53,.2)}
+        td{padding:.8rem;border-bottom:1px solid rgba(255,255,255,.05);font-size:.9rem}
+        tr:hover td{background:rgba(255,107,53,.05)}
+    </style>
+    <style>{% block extra_style %}{% endblock %}</style>
+</head>
+<body>
+{% if session.username %}
+<nav class="navbar">
+    <a href="/" class="nav-brand">⚡ INTELLI GYM</a>
+    <div class="nav-links">
+        {% if session.is_admin %}
+            <a href="/admin">📊 Dashboard</a>
+        {% else %}
+            <a href="/dashboard">🏠 Home</a>
+            <a href="/workout">💪 Workout</a>
+            <a href="/diet">🥗 Diet</a>
+            <a href="/mood">🎭 Mood</a>
+            <a href="/calories">🔥 Calories</a>
+            {% if session.gender != 'male' %}<a href="/women_health">🌸 Women</a>{% endif %}
+            <a href="/profile">👤 Profile</a>
+        {% endif %}
+        <a href="/logout" class="logout">↩ Logout</a>
+    </div>
+</nav>
+{% endif %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}<div class="flash-messages">{% for cat,msg in messages %}<div class="flash {{cat}}">{{msg}}</div>{% endfor %}</div>{% endif %}
+{% endwith %}
+{% block content %}{% endblock %}
+<script>{% block scripts %}{% endblock %}</script>
+</body>
+</html>
